@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+
+
+
+<head>
+    <title>STUDENT FORM</title>
+    <link rel="icon" href="stu.png">
+    <style>
+        td,
+        input,
+        button,
+        table,
+        div {
+            border-color: black;
+            border-width: 3px;
+            border-style: solid;
+        }
+
+        button {
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            color: white;
+            font-weight: bold;
+        }
+
+
+        #saveBtn {
+            background-color: #28a745;
+        }
+
+
+        .edit-btn {
+            background-color: #007bff;
+        }
+
+
+        .delete-btn {
+            background-color: #dc3545;
+        }
+
+        button:hover {
+            opacity: 0.85;
+            transform: scale(1.05);
+            transition: 0.2s;
+        }
+    </style>
+</head>
+
+<body margin: 0px; padding: 0px; bgcolor="lightblue">
+
+
+    <center>
+        <div style="background-color: aqua; border-radius: 10px">
+            <h1>STUDENT FORM 📝</h1>
+        </div>
+
+        <table style="background-color: rgb(230, 241, 251);">
+            <tr>
+                <td>Name</td>
+                <td><input type="text" id="name"></td>
+            </tr>
+
+            <tr>
+                <td>Age</td>
+                <td><input type="number" id="age"></td>
+            </tr>
+
+            <tr>
+                <td>Gender</td>
+                <td>
+                    <input type="radio" name="Gender" value="Male">Male
+                    <input type="radio" name="Gender" value="Female">Female
+                </td>
+            </tr>
+
+            <tr>
+                <td>Course</td>
+                <td>
+                    <select id="course">
+                        <option>JavaScript</option>
+                        <option>Python</option>
+                        <option>HTML</option>
+                        <option>CSS</option>
+                    </select>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Email</td>
+                <td><input type="email" id="email"></td>
+            </tr>
+        </table>
+
+        <br>
+
+        <button onclick="add()" id="saveBtn">Save</button>
+
+        <h2 style="background-color: rgb(11, 11, 11); color:aqua;">STUDENT SUMMARY</h2>
+
+        <div
+            style="border-radius: 5px ;display: inline-block ;width: 525px ;background-color: rgb(213, 247, 239); color: blue;">
+            Total: <span id="total">0</span> |
+            Male: <span id="male">0</span> |
+            Female: <span id="female">0</span>
+        </div>
+
+        <br><br><br>
+
+        <input type="text" id="search" placeholder="Search Student" onkeyup="searchStudent()"
+            style="background-color: aliceblue;">
+
+        <br><br><br>
+
+        <table id="one" style="background-color:rgb(218, 245, 248);color: rgb(3, 1, 2);">
+            <tr>
+                <td>S.No</td>
+                <td>Name</td>
+                <td>Age</td>
+                <td>Gender</td>
+                <td>Course</td>
+                <td>Email</td>
+                <td>Action</td>
+            </tr>
+        </table>
+
+    </center>
+
+    <script>
+
+        var students = JSON.parse(localStorage.getItem("students")) || []; var editIndex = null; loadData(); function
+            add() {
+            var name = document.getElementById("name").value; var age = document.getElementById("age").value; var
+                course = document.getElementById("course").value; var email = document.getElementById("email").value; var
+                    genderInput = document.querySelector('input[name="Gender" ]:checked'); if (!name || !age || !genderInput ||
+                        !email) { alert("Fill all fields"); return; } var student = {
+                            name: name, age: age, gender: genderInput.value,
+                            course: course, email: email
+                        }; if (editIndex === null) { students.push(student); } else {
+                            students[editIndex] = student; editIndex = null; document.getElementById("saveBtn").innerText = "Save";
+                        }
+            localStorage.setItem("students", JSON.stringify(students)); clearForm(); loadData();
+        } function loadData() {
+            var table = document.getElementById("one"); table.innerHTML = ` <tr>
+            <td>S.No</td>
+            <td>Name</td>
+            <td>Age</td>
+            <td>Gender</td>
+            <td>Course</td>
+            <td>Email</td>
+            <td>Action</td>
+            </tr>
+            `;
+
+            var male = 0;
+            var female = 0;
+
+            for (var i = 0; i < students.length; i++) {
+                if (students[i].gender === "Male") male++; else female++;
+                table.innerHTML += ` <tr>
+                <td>${i + 1}</td>
+                <td>${students[i].name}</td>
+                <td>${students[i].age}</td>
+                <td>${students[i].gender}</td>
+                <td>${students[i].course}</td>
+                <td>${students[i].email}</td>
+                <td>
+                    <button class="edit-btn" onclick="editStudent(${i})">Edit</button>
+<button class="delete-btn" onclick="deleteStudent(${i})">Delete</button>
+                </td>
+                </tr>
+                `;
+            }
+
+            document.getElementById("total").innerText = students.length;
+            document.getElementById("male").innerText = male;
+            document.getElementById("female").innerText = female;
+        }
+
+        function deleteStudent(index) {
+
+            students.splice(index, 1);
+            localStorage.setItem("students", JSON.stringify(students));
+            loadData();
+        }
+
+        function editStudent(index) {
+
+            var s = students[index];
+
+            document.getElementById("name").value = s.name;
+            document.getElementById("age").value = s.age;
+            document.getElementById("course").value = s.course;
+            document.getElementById("email").value = s.email;
+
+            document.querySelector(`input[value="${s.gender}"]`).checked = true;
+
+            editIndex = index;
+            document.getElementById("saveBtn").innerText = "Update";
+        }
+
+        function clearForm() {
+
+            document.getElementById("name").value = "";
+            document.getElementById("age").value = "";
+            document.getElementById("email").value = "";
+            document.getElementById("course").selectedIndex = 0;
+
+            var g = document.querySelector('input[name="Gender"]:checked');
+            if (g) g.checked = false;
+        }
+
+        function searchStudent() {
+
+            var search = document.getElementById("search").value.toLowerCase();
+
+            var rows = document.getElementById("one").getElementsByTagName("tr");
+
+            for (var i = 1; i < rows.length; i++) {
+                var text = rows[i].innerText.toLowerCase();
+                rows[i].style.display = text.includes(search) ? "" : "none";
+            }
+        } </script>
+</body>
+
+</html>
